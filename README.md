@@ -1,4 +1,4 @@
-# AI733（RK3588）Debian 13 自编系统
+# YNH-733 / AI733（RK3588）Debian 13 BSP
 
 AI733 / YNH-733（RK3588）主板的 Linux 系统自编工程：Debian 13（trixie）rootfs + Rockchip vendor 6.12.69 LTS 内核 + 原厂设备树，另保留一版主线 6.18.48 镜像用于对照。
 
