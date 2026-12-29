@@ -1,6 +1,14 @@
 # 构建指南
 
-构建在 Ubuntu 24.04（x86_64，VM `192.168.159.150`）里完成；工作目录 `/home/miku/ai733-build/`（脚本里的路径按这个目录写死，迁移构建机时请同步修改）。
+构建在 Ubuntu 24.04（x86_64，VM `192.168.159.150`）里完成。所有脚本路径集中定义在 `scripts/common.sh` 的变量里：
+
+```sh
+# 默认值（改这一处即可迁移构建机，或直接用环境变量覆盖）
+BUILD_DIR=/home/miku/ai733-build
+BUILD_DIR=/opt/ai733-build ./scripts/make-image-v612.sh
+```
+
+下面用 `$BUILD_DIR` 表示构建根目录（默认 `/home/miku/ai733-build`）；脚本内不再写死用户路径。
 
 ## 1. 主机依赖
 
@@ -20,41 +28,43 @@ sudo apt install -y \
 # ophub/linux-6.18.y，锁定 commit ce7e47209ac3bbb093d5530e02e593108cab4d3b
 
 # Rockchip vendor 内核
+cd "$BUILD_DIR"
 curl -L -o vendor-6.12.tar.gz \
   https://codeload.github.com/rockchip-linux/kernel/tar.gz/refs/heads/develop-6.12
-tar xzf vendor-6.12.tar.gz        # -> kernel-develop-6.12/，6.12.69
+tar xzf vendor-6.12.tar.gz
+mv kernel-develop-6.12 vendor-6.12     # 6.12.69
 
 curl -L -o vendor-6.1.tar.gz \
   https://codeload.github.com/rockchip-linux/kernel/tar.gz/refs/heads/develop-6.1
-tar xzf vendor-6.1.tar.gz        # -> kernel-develop-6.1/，6.1.172
+tar xzf vendor-6.1.tar.gz              # 6.1.172（回退参考）
 ```
 
-原厂板级 DTB：从逆向仓库 `ai/vendor/dts/boot-fdt.dtb` 取出的原厂 boot FIT fdt，复制为：
+原厂板级 DTB：从逆向仓库 `ai/vendor/dts/boot-fdt.dtb` 取出的原厂 boot FIT fdt，复制到：
 
 ```text
-/home/miku/ai733-build/board/vendor-boot-fdt.dtb
+$BOARD_DIR/vendor-boot-fdt.dtb
 ```
 
 启动片段（loader、env0/env1、recovery）来自 RKdev AI-733 板包，存放为：
 
 ```text
-/home/miku/ai733-build/parts/loader.bin
-/home/miku/ai733-build/parts/env0.bin
-/home/miku/ai733-build/parts/env1.bin
-/home/miku/ai733-build/parts/recovery.ext4
+$PARTS_DIR/loader.bin
+$PARTS_DIR/env0.bin
+$PARTS_DIR/env1.bin
+$PARTS_DIR/recovery.ext4
 ```
 
 ## 3. 编译 vendor 6.12.69 内核
 
 ```bash
-cd /home/miku/ai733-build/kernel-develop-6.12
+cd "$VENDOR612_DIR"        # 默认 $BUILD_DIR/vendor-6.12
 export ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
 
 make rockchip_linux_defconfig
 
-# 私有驱动补丁
-patch -p1 < ../patches/0001-gpio-innohi.patch
-patch -p1 < ../patches/0002-mcu-s105.patch
+# 私有驱动补丁（$PATCH_DIR 默认 $BUILD_DIR/patches，可用环境变量覆盖）
+patch -p1 < "$PATCH_DIR/0001-gpio-innohi.patch"
+patch -p1 < "$PATCH_DIR/0002-mcu-s105.patch"
 
 # 关键配置调整（最终配置保存在 configs/config-6.12.69）
 scripts/config --disable BCMDHD --module BRCMFMAC --enable BRCMFMAC_SDIO
@@ -86,16 +96,16 @@ scripts/setup-v612.sh
 
 该脚本会：
 
-1. 在 `rootfs3` chroot 内安装：`firmware-misc-nonfree`（Mali `mali_csffw.bin`）、`i2c-tools`、`bluez`、`alsa-utils`、`mesa-utils`、`libgl1-mesa-dri`、`libegl1`、`libgles2`、`mesa-vulkan-drivers`、`wayland-utils`；
-2. 清理旧模块后执行 `make INSTALL_MOD_PATH=... INSTALL_MOD_STRIP=1 modules_install`；
+1. 在 `$ROOTFS3` chroot 内安装：`firmware-misc-nonfree`（Mali `mali_csffw.bin`）、`i2c-tools`、`bluez`、`alsa-utils`、`mesa-utils`、`libgl1-mesa-dri`、`libegl1`、`libgles2`、`mesa-vulkan-drivers`、`wayland-utils`；
+2. 清理旧模块后执行 `make INSTALL_MOD_PATH="$ROOTFS3" INSTALL_MOD_STRIP=1 modules_install`；
 3. 卸载 chroot 挂载点。
 
-rootfs3 还需要手动放入：
+rootfs 还需要手动放入：
 
 ```bash
-cp kernel-develop-6.12/arch/arm64/boot/Image       rootfs3/boot/Image
-cp kernel-develop-6.12/.config                     rootfs3/boot/config-6.12.69
-cp board/vendor-boot-fdt.dtb                       rootfs3/boot/vendor-boot-fdt.dtb
+cp "$VENDOR612_DIR/arch/arm64/boot/Image" "$ROOTFS3/boot/Image"
+cp "$VENDOR612_DIR/.config"               "$ROOTFS3/boot/config-6.12.69"
+cp "$BOARD_DIR/vendor-boot-fdt.dtb"       "$ROOTFS3/boot/vendor-boot-fdt.dtb"
 ```
 
 rootfs 里已有 WiFi/regulatory 固件（`fw/` 内容），以及 Debian `firmware-brcm80211` 包自带的 `brcmfmac43455-sdio*`。
@@ -104,7 +114,7 @@ rootfs 里已有 WiFi/regulatory 固件（`fw/` 内容），以及 Debian `firmw
 
 ```bash
 # 在 VM 里用 root（mkfs.ext4 -d 需要读取 root-owned 文件）
-sudo bash scripts/make-image-v612.sh
+sudo BUILD_DIR="$BUILD_DIR" bash scripts/make-image-v612.sh
 ```
 
 脚本做这些事：
@@ -117,10 +127,10 @@ sudo bash scripts/make-image-v612.sh
   - p1 `AI_733_REC`：sector 65536 起 224 MiB（recovery）
   - p2 `AI_733_SYS`：sector 524288 起 7.7 GiB（rootfs）
 - 写入 loader（0x8000）、env0（0x1000000）、env1（0x1020000）、recovery（32 MiB）
-- `mkfs.ext4 -d rootfs3` 生成 rootfs 分区并写入（偏移 256 MiB）
+- `mkfs.ext4 -d "$ROOTFS3"` 生成 rootfs 分区并写入（偏移 256 MiB）
 - `e2fsck -fn` 校验，生成 `.img.sha256`，`gzip -1` 压缩并生成 `.gz.sha256`
 
-产物：`ai733-debian13-vendor6.12.69.img.gz`（356 MB，解压 8 GiB）。
+产物：`$BUILD_DIR/ai733-debian13-vendor6.12.69.img.gz`（356 MB，解压 8 GiB）。
 
 ## 6. 旧版主线 6.18.48 镜像（对照）
 

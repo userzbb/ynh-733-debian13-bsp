@@ -1,8 +1,12 @@
 #!/bin/sh
-set -e
+set -eu
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/common.sh"
+
 export DEBIAN_FRONTEND=noninteractive LC_ALL=C
-chroot /home/miku/ai733-build/rootfs2 apt-get update -qq
-chroot /home/miku/ai733-build/rootfs2 apt-get install -y -qq --no-install-recommends \
+chroot "$ROOTFS2" apt-get update -qq
+chroot "$ROOTFS2" apt-get install -y -qq --no-install-recommends \
   openssh-server sudo systemd-timesyncd ca-certificates locales iproute2 iputils-ping \
   ethtool iw wpasupplicant network-manager dnsmasq nftables \
   firmware-brcm80211 firmware-realtek wireless-regdb \
