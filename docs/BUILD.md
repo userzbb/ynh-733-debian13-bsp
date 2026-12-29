@@ -1,14 +1,14 @@
 # 构建指南
 
-构建在 Ubuntu 24.04（x86_64，VM `192.168.159.150`）里完成。所有脚本路径集中定义在 `scripts/common.sh` 的变量里：
+构建在 Ubuntu 24.04 x86_64 机器上完成。所有脚本路径集中定义在 `scripts/common.sh` 的变量里；默认值以该文件为准，迁移构建机时只改这里，或直接用环境变量覆盖：
 
 ```sh
-# 默认值（改这一处即可迁移构建机，或直接用环境变量覆盖）
-BUILD_DIR=/home/miku/ai733-build
-BUILD_DIR=/opt/ai733-build ./scripts/make-image-v612.sh
+# 示例：覆盖构建根目录（也可以修改 scripts/common.sh 的默认值）
+export BUILD_DIR=/opt/ai733-build
+./scripts/make-image-v612.sh
 ```
 
-下面用 `$BUILD_DIR` 表示构建根目录（默认 `/home/miku/ai733-build`）；脚本内不再写死用户路径。
+下面用 `$BUILD_DIR` 表示构建根目录；脚本内不再写死用户路径。
 
 ## 1. 主机依赖
 

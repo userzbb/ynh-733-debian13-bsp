@@ -1,6 +1,6 @@
 # scripts/ 说明
 
-脚本路径统一由 `common.sh` 管理，默认构建根目录为 `/home/miku/ai733-build`；迁移构建机时**只改 `common.sh` 里的 `BUILD_DIR` 一处**，或直接用环境变量覆盖：
+脚本路径统一由 `common.sh` 管理；默认构建根目录以 `common.sh` 的 `BUILD_DIR` 为准。迁移构建机时**只改 `common.sh` 里的 `BUILD_DIR` 一处**，或直接用环境变量覆盖：
 
 ```bash
 BUILD_DIR=/opt/ai733-build ./scripts/make-image-v612.sh
@@ -10,7 +10,7 @@ BUILD_DIR=/opt/ai733-build ./scripts/make-image-v612.sh
 
 | 变量 | 默认值 | 用途 |
 |---|---|---|
-| `BUILD_DIR` | `/home/miku/ai733-build` | 构建根目录（唯一需要改的路径） |
+| `BUILD_DIR` | 见 `common.sh` | 构建根目录（唯一需要改的路径） |
 | `ROOTFS2` | `$BUILD_DIR/rootfs2` | 主线 6.18.48 rootfs |
 | `ROOTFS3` | `$BUILD_DIR/rootfs3` | vendor 6.12.69 rootfs |
 | `VENDOR612_DIR` | `$BUILD_DIR/vendor-6.12` | Rockchip 6.12 内核源码树 |
