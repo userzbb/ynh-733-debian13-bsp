@@ -1,0 +1,36 @@
+# Reference reverse-engineering repo (kept locally, not part of this project repo)
+/ai/
+
+# Host-side Python venv used for SSH/SFTP automation
+/venv/
+
+# Large source tarballs (re-downloadable, see docs/SOURCES.md)
+*.tar.gz
+
+# Built disk images (keep .sha256 metadata; large binaries stay local)
+/build-output/*.img
+/build-output/*.img.gz
+
+# Incomplete/corrupt download
+/upstream-refs/ai-733-v1-emmc-12.24-r3.zip
+
+# Research scratch files (GitHub API dumps / pages)
+/ggreadme.json
+/ggtree.json
+/rel.json
+/rkb.json
+/rkb_r.json
+/rkdev_boot.json
+/rkdev_docs.json
+/rkdev_readme.md
+/innohi_product.html
+/ai-733-release-manifest.json
+
+# OS/editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Generated partition UUID note
+/build-output/partuuid.txt

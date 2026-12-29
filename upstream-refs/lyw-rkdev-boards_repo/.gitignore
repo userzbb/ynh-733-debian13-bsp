@@ -1,0 +1,10 @@
+out/
+__pycache__/
+.build/
+*.img
+*.bin
+*.elf
+*.dtb
+
+!boards/**/firmware/*.bin
+!boards/**/firmware/*.elf
