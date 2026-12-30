@@ -1,6 +1,9 @@
 # Reference reverse-engineering repo (kept locally, not part of this project repo)
 /ai/
 
+# Upstream iNextOS/lyw-OS reference clone (kept locally, not part of this project repo)
+/lyw-OS/
+
 # Host-side Python venv used for SSH/SFTP automation
 /venv/
 
@@ -10,9 +13,6 @@
 # Built disk images (keep .sha256 metadata; large binaries stay local)
 /build-output/*.img
 /build-output/*.img.gz
-
-# Incomplete/corrupt download
-/upstream-refs/ai-733-v1-emmc-12.24-r3.zip
 
 # Research scratch files (GitHub API dumps / pages)
 /ggreadme.json

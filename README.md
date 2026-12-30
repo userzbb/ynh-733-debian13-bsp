@@ -1,85 +1,91 @@
 # YNH-733 / AI733（RK3588）Debian 13 BSP
 
-AI733 / YNH-733（RK3588）主板的 Linux 系统自编工程：Debian 13（trixie）rootfs + Rockchip vendor 6.12.69 LTS 内核 + 原厂设备树，另保留一版主线 6.18.48 镜像用于对照。
+AI733 / YNH-733（RK3588）主板的 Linux 自编工程：**Debian 13（trixie）rootfs + Rockchip vendor 6.12.69 LTS 内核**，只保留一个可用版本。板级设备树已从旧 `ai` 反编译树切换到 `lyw-OS/boards/ai-733` 的硬件事实与源码形态 DTS（适配 vendor 6.12）。
 
-> 状态：镜像已构建完成，**尚未实机验证**。硬件相关行为以板子实测为准；已知缺口见 [docs/STATUS.md](docs/STATUS.md)。
+> 状态：2026-12-31 已用新 DTS + MCU 关机 hook 重新打包镜像；**尚未在本机实机验证**。AI733 的 vendor 6.1 / iNextOS 侧已有实机验收记录（见 `lyw-OS/boards/ai-733/docs/README.md`），本仓库的 6.12 镜像仍需串口验证，见 [docs/STATUS.md](docs/STATUS.md)。
 
 ## 当前产物
 
-产物在 `build-output/`（大文件未纳入 git，保留在本机）：
+`build-output/`（大镜像未纳入 git，保留在本机）：
 
 | 文件 | 说明 | SHA256 |
 |---|---|---|
-| `ai733-debian13-vendor6.12.69.img.gz` | Debian 13 + Rockchip vendor 6.12.69（356 MB，解压 8 GiB） | `2581c1d1e81b795f765e7b0ca30cebc57d52b1f833bd73efdd767d099fad6190` |
-| `ai733-debian13-6.18.48.img.gz` | Debian 13 + 主线 6.18.48，基础 CLI 镜像（约 402 MB） | 旧版归档 |
-| `rk3588-ai-733.dtb` | 主线 6.18 镜像使用的 DTB | — |
+| `ai733-debian13-vendor6.12.69.img.gz` | Debian 13 + vendor 6.12.69，357 MB（解压 8 GiB） | `0709b7214872b19a61762476ae972d99f521683370acaa8d03e6cc256f4a23dc` |
+| `ai733-debian13-vendor6.12.69.img`（解压后） | 8 GiB 磁盘镜像 | `42afa730c1be4cbc9dcbfd361d05943fef32238ab1f74bd05fbf0964113225b6` |
+| `rk3588-ai-733.dtb` / `vendor-boot-fdt.dtb` | 新源 DTS 编译出的 279 KB DTB | 文件随 `build-output/` |
+| `*.sha256` | 镜像校验文件 | 与上表一致 |
 
-完整 SHA256 文件见 `build-output/*.sha256`。
+镜像的 rootfs 分区 PARTUUID：`3bff8d4d-ab01-4923-ae35-faa56aafa5ef`。
 
-## 硬件概要
+## 硬件概要（已按 `lyw-OS` 真值修正）
 
 - SoC：Rockchip RK3588，4×Cortex-A76 + 4×Cortex-A55，Mali-G610，NPU 6 TOPS
-- 内存：8 GB LPDDR4X；存储：128 GB eMMC（`mmcblk2`）
-- 网络：双千兆以太网，AP6398S WiFi/BT（SDIO）
-- 接口：HDMI IN/OUT、SATA、M.2 PCIe 3.0 ×4（ynh733 默认 disabled）、USB、多路 UART/CAN/I2C/PWM
-- 板载控制：`gpio-innohi`（15 路 GPIO/电源/LED/USB 供电）、`innohi,mcu_s105`（i2c4 @ 0x40，关机/看门狗）
-- 原厂系统：厂商 Debian 11（内核 `6.1.172-vendor-rk35xx`）和 Android 12（5.10.160）
+- 内存：8 GB LPDDR4X；存储：128 GB eMMC（Linux `mmcblk2`，约 116.5 GiB）
+- 有线网络：**两颗 RTL8168h 走 PCIe**（`0003:31:00.0` → eth0，`0002:21:00.0` → eth1）；板载 GMAC 在真值树中为 disabled；网卡供电依赖 7 个 `gpio-hog`
+- 无线：AP6398S，SDIO（`mmc@fe2d0000`，brcmfmac，`WL_REG_ON=GPIO4_PC2`）
+- 板级控制：i2c4 **m3**（GPIO1_A2/A3）@0x40 的 MCU；PWM1 m1 风扇；两颗 LED（GPIO2_B6 / GPIO0_C5）
+- 原厂系统：厂商 Debian 11（`6.1.172-vendor-rk35xx`）、Android 12（`5.10.160`）
 
-更完整的硬件/总线/GPIO/MCU 事实见 [docs/HARDWARE.md](docs/HARDWARE.md)，原始逆向分析资料见 [linyueweia/ai](https://github.com/linyueweia/ai)（本仓库不包含 `ai/`）。
+硬件与启动链细节见 [docs/HARDWARE.md](docs/HARDWARE.md)；旧 `ai` 仓库的 `boot-fdt.dtb` 已知 PCIe `config` reg 缺失，不再作为 DTB 来源。
 
 ## 目录结构
 
 ```text
 .
 ├── README.md
-├── build-output/               本地构建产物（大镜像 gitignore，保留 sha256 与 DTB）
-├── configs/                    6.12.69 / 6.18.48 内核配置、extlinux 配置、Makefile 修改件
-├── docs/                       构建、内核、硬件、刷机、状态与参考来源
-├── drivers/                    自写私有驱动源码：gpio-innohi.c、mcu_s105.c
-├── fw/                         构建 rootfs 使用的 WiFi/regulatory 固件
-├── patches/                    把私有驱动打进 Rockchip 6.12.69 的补丁
-├── scripts/                    rootfs 准备、内核模块安装、镜像打包脚本（面向 Ubuntu VM）
-├── upstream-refs/              上游参考仓库快照（lyw-rkdev-boards、RKdev）
-├── ai/                         [已忽略] 原厂逆向分析仓库，不纳入本仓库
-└── venv/                       [已忽略] 主机侧 SSH 自动化 Python 环境
+├── build-output/               当前唯一镜像的 sha256、DTB（大文件 gitignore）
+├── configs/                    6.12.69 配置、extlinux/partuuid 样例
+│   ├── dts/                    vendor 6.12 适配后的 DTS 三件套
+│   └── ai733-mcu-poweroff.sh   MCU 关机 hook
+├── docs/                       构建、内核、硬件、刷机、状态、来源
+├── drivers/                    自写驱动：gpio-innohi.c、mcu_s105.c
+├── fw/                         WiFi/regulatory 固件输入
+├── patches/                    私有驱动内核补丁
+├── scripts/                    rootfs/镜像打包脚本（路径集中在 common.sh）
+├── upstream-refs/              仅保留完整上游参考快照
+│   ├── lyw-rkdev-boards_repo/  RK3588 主线板包参考
+│   └── RKdev_repo/             主线 U-Boot 恢复系统参考
+├── lyw-OS/                     [本地克隆，已 gitignore] iNextOS AI733 板级资料
+├── ai/                         [本地逆向资料，已 gitignore]
+└── venv/                       [本地 SSH 自动化环境，已 gitignore]
 ```
 
 ## 文档
 
-- [docs/BUILD.md](docs/BUILD.md)：工具链、内核编译、rootfs、镜像打包完整步骤
-- [docs/KERNEL.md](docs/KERNEL.md)：6.12.69 vendor 内核配置、补丁驱动与缺口
-- [docs/HARDWARE.md](docs/HARDWARE.md)：AI733 硬件事实、启动链与分区布局
-- [docs/FLASHING.md](docs/FLASHING.md)：校验、写 SD/eMMC、串口调试与首次启动
-- [docs/STATUS.md](docs/STATUS.md)：当前进度、未验证项、待办与下一步
-- [docs/SOURCES.md](docs/SOURCES.md)：上游仓库、版本、公开 issue/PR 与参考资料
+- [docs/BUILD.md](docs/BUILD.md)：内核、DTS 编译、rootfs、镜像打包
+- [docs/KERNEL.md](docs/KERNEL.md)：6.12.69 配置、DTS 迁移、私有驱动与缺口
+- [docs/HARDWARE.md](docs/HARDWARE.md)：AI733 硬件事实、启动链、引脚与外设
+- [docs/FLASHING.md](docs/FLASHING.md)：校验、写 SD/eMMC、串口与首次启动检查
+- [docs/STATUS.md](docs/STATUS.md)：当前进度、未验证项、待办
+- [docs/SOURCES.md](docs/SOURCES.md)：上游仓库、提交、issue/PR 与参考资料
 
 ## 快速开始
 
 ```bash
-# 校验镜像
-sha256sum -c build-output/ai733-debian13-vendor6.12.69.img.gz.sha256
+cd build-output
+sha256sum -c ai733-debian13-vendor6.12.69.img.gz.sha256
 
-# 写入 SD 卡（先 lsblk 确认设备名，别写错盘）
-gzip -dc build-output/ai733-debian13-vendor6.12.69.img.gz \
+# 写入 SD 卡前先确认设备名：lsblk
+gzip -dc ai733-debian13-vendor6.12.69.img.gz \
   | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
 
 # 串口：ttyS2，1500000 8N1
 ```
 
-首次启动前请确认串口日志；默认普通账号由构建 rootfs 时配置，首次登录后立即修改密码。
+首次启动前请看串口日志；首启后立即修改默认密码。
 
 ## 已知限制
 
-- 没有板子实机验证；驱动绑定、显示、音频、NPU、摄像头均待上电确认。
-- `mcu_s105` 只实现了关机帧，原厂 `misc_power_en/mcu` 看门狗喂狗协议未实现。
-- WiFi 使用 mainline `brcmfmac` 替代原厂 `bcmdhd`；缺 `fw_bcmdhd.bin`。
-- 缺原厂 `libmali`、RKNN Runtime/MPP 用户态库等闭源用户态组件。
-- 主线 6.18.48 镜像不含 Rockchip vendor 驱动（NPU/VPU/摄像头/音频/MCU 等）。
+- 尚未在本机 AI733 上实机验证；新 DTS/6.12 组合的启动结果是当前最大未知项。
+- `gpio-innohi` 目前只做静态默认电平；新 DTS 的 7 个 gpio-hog 与旧 15 路节点之间的关系需实机确认。
+- `mcu_s105` 驱动只实现关机帧；原厂 `misc_power_en/mcu` 看门狗喂狗协议未实现。镜像另装了用户态 shutdown hook（`configs/ai733-mcu-poweroff.sh`），只对 `poweroff`/`halt` 发帧。
+- WiFi 使用 brcmfmac（缺原厂 `fw_bcmdhd.bin`）；`libmali`、RKNN Runtime、MPP 用户态库未纳入。
+- 新 DTS 的 HDMI/显示已按 6.12 标签适配，但未上电测试；风扇/PCIe 供电等以实机为准。
 
 ## 参考与致谢
 
-- 原厂硬件事实与逆向提取：[linyueweia/ai](https://github.com/linyueweia/ai)
-- Rockchip 内核源码：[rockchip-linux/kernel](https://github.com/rockchip-linux/kernel) `develop-6.12` / `develop-6.1`
-- 主线板包：[linyueweia/lyw-rkdev-boards](https://github.com/linyueweia/lyw-rkdev-boards)
-- RKdev 恢复系统：[dqsq2e2/RKdev](https://github.com/dqsq2e2/RKdev)
+- iNextOS AI733 板级资料：`lyw-OS`（本地克隆，commit `477ba0c`）
+- 原厂逆向提取：[linyueweia/ai](https://github.com/linyueweia/ai)
+- Rockchip 内核：`rockchip-linux/kernel` `develop-6.12`（6.12.69）
+- 主线板包：`lyw-rkdev-boards_repo`；恢复系统：`RKdev_repo`
 - 公开 issue/PR：[ai#1](https://github.com/linyueweia/ai/issues/1)、[ai#2](https://github.com/linyueweia/ai/pull/2)

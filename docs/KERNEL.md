@@ -1,14 +1,44 @@
 # 内核与驱动
 
-## 版本选择
+## 当前唯一版本
 
-| 镜像 | 内核 | 来源 | 用途 |
-|---|---|---|---|
-| 主推镜像 | **6.12.69 vendor** | `rockchip-linux/kernel` `develop-6.12` | 尽量复刻原厂硬件能力（NPU/VPU/摄像头/音频/显示/HDMI IN/Mali） |
-| 对照镜像 | 6.18.48 mainline | `ophub/linux-6.18.y`（commit `ce7e4720...`） | 简洁主线 CLI 系统，验证主线支持与网络/存储基础 |
-| 参考/回退 | 6.1.172 vendor | 原厂 Debian 内核版本；Rockchip `develop-6.1` 同步下载 | 与仓库存档及原厂镜像版本一致，出问题时回退 |
+| 项目 | 值 |
+|---|---|
+| 内核 | **Rockchip vendor 6.12.69 LTS** |
+| 源码 | `rockchip-linux/kernel` `develop-6.12` |
+| 构建树 | `$VENDOR612_DIR`（默认 `$BUILD_DIR/vendor-6.12`） |
+| 配置文件 | `configs/config-6.12.69` |
+| 启动 DTB | 由 `configs/dts/` 的 AI733 源码 DTS 编译，安装为 `/boot/vendor-boot-fdt.dtb` |
+| 镜像 | `build-output/ai733-debian13-vendor6.12.69.img.gz` |
 
-Rockchip 公开仓库当前最新 vendor 分支是 `develop-6.12`（6.12.69），没有公开的 vendor 6.18/7.x。主线 6.18/7.x 不包含 Rockchip 的 NPU/VPU/摄像头/HDMI RX/Mali 等 vendor 驱动。
+旧的 vendor 6.1 仅作对照/回退参考；旧的 mainline 6.18.48 镜像和配置已从本仓库删除。
+
+## DTS 迁移：从 `lyw-OS` 到 vendor 6.12
+
+旧镜像用的 `ai/vendor/dts/boot-fdt.dtb` 是 11719 行反编译树，已被 `lyw-OS` 实机证明缺少 PCIe 的 `config` reg 段，会触发：
+
+```text
+rk-pcie fe170000.pcie: Missing *config* reg space
+rk-pcie fe170000.pcie: failed to initialize host
+rk_pcie_remove+... Oops → Kernel panic
+```
+
+另外旧树来自含 `rk3588-linux.dtsi` 的体系，会带入 `fiq-debugger`、`dmc`、`optee`、`ramoops` 等节点，造成 `Starting kernel ...` 后串口零输出或 DDR 调频异常。
+
+当前 DTB 源在 `configs/dts/`，来自 `lyw-OS/boards/ai-733/dts/rk3588-ai-733.dts` + `common/dts/`，按 vendor 6.12 适配：
+
+- 只 `#include "rk3588.dtsi"` + `"rk3588-rk806-single.dtsi"`；**不 include `rk3588-linux.dtsi`**
+- 控制台：`uart2` okay，`pinctrl-0 = <&uart2m0_xfer>`，`/chosen/stdout-path = "serial2:1500000n8"`；无 `fiq-debugger`、`/dmc = disabled`
+- PCIe：`pcie2x1l0/l1` 用独立 PERST# pinctrl（`GPIO1_B4` / `GPIO4_PA2`），`vcc3v3-pcie` 常开，基类保留 `pcie-apb/pcie-dbi/config` 三段 reg
+- 7 个 `gpio-hog`：`ext_3V3`、`ext_12V`、`ext_5V`、`usb20_host_pwren1`、`usb_net_module_power`、`usb30_host_pwren`、`vcc5v0_host_en`
+- 网卡：`gmac0/1 disabled`；两个 RTL8168h 由 PCIe 驱动（优先 `r8169`）
+- MCU：`i2c4` 用 `i2c4m3_xfer`（GPIO1_A2/A3）、50 kHz，`mcu_s105@40`；真值树只有 `compatible/reg/status`，没有 `mcu,system-power-controller`
+- 风扇：`&pwm1` `pinctrl-names = "active"`，`pwm-fan` 6 档，温控 16/22/28/34/42℃；6.12 的 `rockchip-pwm` 属性需实机确认
+- 显示/HDMI：6.12 只有 `hdptxphy0/1` 两个 PHY label，没有 6.1 的 `hdptxphy_hdmi0/1`；已在 `configs/dts/rk3588-hdmi-display.dtsi` 中改为 `&hdptxphy0/1` 并使能，`&hdptxphy0/1` 在板级 DTS 中也标为 okay
+- WiFi：AP6398S SDIO、`sdio-pwrseq`、`pcf8563` 32 kHz 时钟
+- LED：`LIGHT_BOARD_BLUE`（GPIO2_B6，heartbeat）/ `LIGHT_BOARD_YELLOW`（GPIO0_C5，off）
+
+本轮 DTB 校验（编译后 `fdtget`）：`uart2 okay`、`stdout-path serial2:1500000n8`、无 `fiq-debugger`、`dmc disabled`、两个 PCIe `okay` 且 `reg-names` 含 `config`、`gpio-innohi`/`pwm`/`pwm-fan` okay、LED label 正确。**未上电验证**。
 
 ## 6.12.69 关键配置
 
@@ -16,45 +46,32 @@ Rockchip 公开仓库当前最新 vendor 分支是 `develop-6.12`（6.12.69）�
 
 | 配置 | 值 | 说明 |
 |---|---|---|
-| `CONFIG_ROCKCHIP_RKNPU` | y | NPU 内核驱动 |
-| `CONFIG_MALI_BIFROST` | y | Mali-G610 GPU（`MALI_MIDGARD` 关闭） |
-| `CONFIG_MALI_CSF_SUPPORT` | y | G610 CSF 支持；平台名 `rk` |
-| `CONFIG_VIDEO_GC2053` | m | 摄像头 sensor |
-| `CONFIG_VIDEO_GC2093` | m | 摄像头 sensor |
-| `CONFIG_SND_SOC_ES8328` / `_I2C` | m | ES8388/ES8328 音频 codec |
+| `CONFIG_ROCKCHIP_RKNPU` | y | NPU |
+| `CONFIG_MALI_BIFROST` | y | Mali-G610（`MALI_MIDGARD` 关闭） |
+| `CONFIG_MALI_CSF_SUPPORT` | y | G610 CSF；平台 `rk` |
+| `CONFIG_VIDEO_GC2053` / `GC2093` | m | 摄像头 sensor |
+| `CONFIG_SND_SOC_ES8328` / `_I2C` | m | 音频 codec |
 | `CONFIG_TOUCHSCREEN_GOODIX` | y | 触摸屏 |
 | `CONFIG_BRCMFMAC` | m | WiFi（替代 vendor `bcmdhd`） |
-| `CONFIG_BCMDHD` | 关闭 | 缺 `fw_bcmdhd.bin` 固件 |
-| `CONFIG_BOOT_CONFIG` 等 | 默认 | 6.12 `rockchip_linux_defconfig` 其余 vendor 配置 |
+| `CONFIG_BCMDHD` | 关闭 | 缺原厂 `fw_bcmdhd.bin` |
+| `CONFIG_I2C_CHARDEV` | y | `/dev/i2c-4` 供 MCU hook 使用 |
 
 ## 自写私有驱动
 
-原厂音诺恒私有绑定在 Rockchip 开源内核里没有源码；本仓库实现了两个最小驱动（补丁在 `patches/`）：
+原厂私有绑定不在 Rockchip 开源内核中：
 
-### 1. `drivers/gpio/gpio-innohi.c`
+1. `drivers/gpio/gpio-innohi.c`
+   - compatible `gpio-innohi`，解析旧 15 路子节点的 `gpios`/`reset-gpios`/`default-mode`/`default-value`/`boot-value`/`reset-delay`
+   - 新 DTS 的真值树只有最小 `gpio-innohi` 节点，实际电源由 7 个 `gpio-hog` 负责；本驱动是否仍有实际作用/是否与 hog 冲突需实机确认
+2. `drivers/misc/mcu_s105.c`
+   - compatible `innohi,mcu_s105`；只有 DTS 写 `mcu,system-power-controller` 才注册 `pm_power_off`
+   - 关机帧：`01 00 00 00 ff 00 00`；看门狗喂狗未实现
+   - 新 DTS 未写 `mcu,system-power-controller`，**当前关机依赖 `configs/ai733-mcu-poweroff.sh` 用户态 hook**（安装到 `/usr/lib/systemd/system-shutdown/ai733-mcu-poweroff`，仅 `poweroff`/`halt` 发送，`reboot` 跳过）
 
-- compatible：`gpio-innohi`
-- 遍历原厂 DTB 的子节点（15 路），解析 `gpios` / `reset-gpios`、`default-mode`、`default-value`、`boot-value`、`reset-delay`
-- 在 probe 时申请 GPIO 并设置方向/默认电平；用于 ext_3V3/ext_12V/ext_5V、LED、USB 供电、VBO reset、扩展 GPIO 等
-- built-in（`obj-y`），由 `patches/0001-gpio-innohi.patch` 加入
-- 限制：只做静态电平初始化；没有动态 sysfs 接口，未实测原厂行为差异（参考 `ai/mcu/dts/vendor-gpio-innohi.dts`）
+## 尚未补齐
 
-### 2. `drivers/misc/mcu_s105.c`
-
-- compatible：`innohi,mcu_s105`，I2C 地址 0x40（i2c4）
-- 读取 `mcu,system-power-controller` 后注册 `pm_power_off`
-- 关机：发送原厂帧 `01 00 00 00 ff 00 00`，等待 500 ms
-- 读取/打印 `wdt_timeout`、`wdt_auto` 属性
-- built-in，由 `patches/0002-mcu-s105.patch` 加入
-- 限制：**看门狗喂狗未实现**；`/sys/devices/platform/misc_power_en/mcu` 接口、红外键码等未实现；需原厂内核二进制反汇编或实机抓包后补
-
-## 原厂 DTB 的复用
-
-6.12 镜像直接使用原厂 boot FIT 里的 `boot-fdt.dtb`（复制为 `vendor-boot-fdt.dtb`），并把它作为 extlinux 的 `fdt`。好处是保留原厂 `gpio-innohi`、`mcu_s105`、显示、WiFi、音频等全部节点；代价是它与 6.12 vendor 驱动的 binding 兼容性需实机验证（原厂内核为 6.1.172）。
-
-## 主线 6.18.48 镜像
-
-- 源码：`ophub/linux-6.18.y`，Makefile 6.18.48
-- 构建机 gcc 13.3 交叉编译；配置文件 `configs/config-6.18.48`
-- DTB：`rk3588-ai-733.dtb`（基于 lyw-rkdev-boards 主线化 DTS）
-- 仅开启基础配置，**不含** RKNPU/MPP/Mali Bifrost/摄像头/ES8388/HDMI RX/私有 `innohi` 驱动等 vendor 功能
+- 原厂 `misc_power_en/mcu` 看门狗喂狗协议；`mcuDaemon.sh` 不能直接搬（依赖缺失的平台驱动）
+- 原厂 `fw_bcmdhd.bin`、bcmdhd 用户态/AP 模式验证
+- `libmali`、RKNN Runtime、MPP/RKAIQ 用户态闭源库
+- 实机串口日志、音频/摄像头/NPU/VPU/HDMI 全链路验证
+- `lyw-OS` 的 vendor 6.1 板级验收是在 iNextOS 上完成的；本仓库 6.12 需要对 DTS 属性兼容性逐项验证

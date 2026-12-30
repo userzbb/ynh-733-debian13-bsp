@@ -5,7 +5,7 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$SCRIPT_DIR/common.sh"
 
 cd "$BUILD_DIR"
-R="$ROOTFS3"
+R="$ROOTFS"
 
 for m in proc sys dev/pts dev run; do
     umount "$R/$m" 2>/dev/null || true

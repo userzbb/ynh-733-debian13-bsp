@@ -8,8 +8,7 @@
 # The defaults match the Ubuntu build VM layout used for the published images.
 
 : "${BUILD_DIR:=/home/miku/ai733-build}"
-: "${ROOTFS2:=$BUILD_DIR/rootfs2}"
-: "${ROOTFS3:=$BUILD_DIR/rootfs3}"
+: "${ROOTFS:=$BUILD_DIR/rootfs3}"
 : "${VENDOR612_DIR:=$BUILD_DIR/vendor-6.12}"
 : "${PARTS_DIR:=$BUILD_DIR/parts}"
 : "${BOARD_DIR:=$BUILD_DIR/board}"

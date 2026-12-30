@@ -1,37 +1,57 @@
 # 上游与参考资料
 
+## 当前主要参考：lyw-OS
+
+- 仓库：`https://github.com/linyueweia/lyw-OS`，本地克隆在 **`./lyw-OS`**（工作区根目录，已 `.gitignore`）
+- 当前提交：`477ba0c`（2026-12-30）
+- 关键内容：
+  - `boards/ai-733/board.toml`：AI733 唯一事实源（网口、无线、分区、LED、风扇、MCU、DTS）
+  - `boards/ai-733/dts/rk3588-ai-733.dts`：vendor 6.1 源码形态板级 DTS（`#include rk3588.dtsi`，不 include `rk3588-linux.dtsi`）
+  - `boards/ai-733/truth/`：fnOS 6.18.18 实机提取真值 DTB/DTS、SHA256、来源说明
+  - `boards/ai-733/assets/ai733-mcu-poweroff`：用户态 MCU 断电 hook（Python；本仓库改为 shell 版以适配无 python3 的 rootfs）
+  - `docs/`、`tools/`：DTS/DTB 校验、启动静默排查、板级契约
+- 该仓库记录的实机状态（iNextOS/vendor 6.1）：AI733 已实机验收；MCU 关机修复 2026-12-19、风扇修复 2026-12-27。注意：**不是本仓库 6.12 镜像的实机结论**。
+- 该仓库弃用旧 `linyueweia/ai` 的 `boot-fdt.dtb`（11719 行反编译树，PCIe 缺 `config` reg 段会 Oops），并说明 `ai-ff`/`ai-ii` 已不可访问（GitHub 404）。
+
+## `configs/dts/` 衍生关系
+
+`configs/dts/` 来自 `lyw-OS` 的 AI733 DTS 三件套，针对 **vendor 6.12.69** 做了最小适配：
+
+- `rk3588-ai-733.dts`：沿用 `lyw-OS/boards/ai-733/dts/rk3588-ai-733.dts` 的硬件事实；`&hdptxphy0/1` 由 disabled 改为 okay，以配合 6.12 HDMI 节点
+- `rk3588-hdmi-display.dtsi`：6.12 没有 `hdptxphy_hdmi0/1` 标签，改为 `&hdptxphy0/1`
+- `rk3588-media-drm.dtsi`：沿用 lyw-OS 公共媒体/显示路由层
+
 ## 原厂逆向/硬件事实
 
-- [linyueweia/ai](https://github.com/linyueweia/ai)（commit `b790f19`）
-  - 原厂 Debian 11 备份、原厂 Android 12、Armbian 26.11.3、fnOS v1.1.31 四条固件线的提取产物
-  - 本仓库不包含 `ai/`（用户要求排除）；硬件事实与私有驱动线索均来自该仓库
-- [ai issue #1](https://github.com/linyueweia/ai/issues/1)：询问 kernel/modules/firmware 提取脚本与私有驱动逆向状态
-- [ai PR #2](https://github.com/linyueweia/ai/pull/2)：`tools/extract-boot-kernel.py`（从用户自己的原厂镜像提取 boot FIT kernel/DTB/modules/firmware）
-- 厂商资料：深圳音诺恒科技有限公司 `http://www.innohi.com.cn/`（YNH-733/AI-733 产品页、AI_733 规格 PDF）
+- `linyueweia/ai`（本地 `./ai`，commit `b790f19`，不纳入本仓库）
+  - 原厂 Debian 11 备份、原厂 Android 12、Armbian 26.11.3、fnOS v1.1.31 的四条线提取产物
+  - 提供旧 `boot-fdt.dtb`、`mcu/`、`meta/HARDWARE-FACTS.md` 等；**其 DTB 已降级为交叉参考，不再作为启动 DTB**
+- `linyueweia/ai-ff`：`lyw-OS` 所述实机成败真值来源，目前 public GitHub 404
+- `linyueweia/ai-ii`：`lyw-OS` 称已删库；目前 GitHub 404
+- 厂商：深圳音诺恒科技有限公司 `http://www.innohi.com.cn/`（YNH-733/AI-733 产品资料）
 
 ## 内核与板包
 
-| 项目 | 地址 | 版本/提交 |
+| 项目 | 地址 / 版本 | 本地位置 |
 |---|---|---|
-| Rockchip vendor 内核 | https://github.com/rockchip-linux/kernel `develop-6.12` | 6.12.69 |
-| Rockchip vendor 内核 | https://github.com/rockchip-linux/kernel `develop-6.1` | 6.1.172 |
-| 主线板包 | https://github.com/linyueweia/lyw-rkdev-boards | `8c154be` |
-| RKdev 恢复系统 | https://github.com/dqsq2e2/RKdev | `7be810c` |
-| 主线 6.18.y | https://github.com/ophub/linux-6.18.y | commit `ce7e47209ac3bbb093d5530e02e593108cab4d3b` |
-| Orange Pi 5 系列参考资料（对比用） | https://tcp.info/posts/2025-03/orangepi-5-family | 2025-03 官方零售价表 |
+| Rockchip vendor 内核 | `rockchip-linux/kernel` `develop-6.12`，6.12.69 | `$BUILD_DIR/vendor-6.12`（VM） |
+| Rockchip vendor 内核（回退参考） | `rockchip-linux/kernel` `develop-6.1`，6.1.172 | 已从 VM 清理，可按需重下 |
+| 主线板包参考 | `linyueweia/lyw-rkdev-boards`，commit `8c154be` | `upstream-refs/lyw-rkdev-boards_repo/` |
+| RKdev 恢复系统参考 | `dqsq2e2/RKdev`，commit `7be810c` | `upstream-refs/RKdev_repo/` |
 
 ## `upstream-refs/` 快照
 
-本仓库包含以下上游参考快照（已去掉嵌套 `.git`，原始来源/commit 见上表）：
+只保留构建/查阅需要的完整参考仓库快照（嵌套 `.git` 已去除）：
 
-- `upstream-refs/lyw-rkdev-boards/`、`upstream-refs/lyw-rkdev-boards_repo/`
-- `upstream-refs/RKdev/`、`upstream-refs/RKdev_repo/`
+- `upstream-refs/lyw-rkdev-boards_repo/`
+- `upstream-refs/RKdev_repo/`
 
-`upstream-refs/ai-733-v1-emmc-12.24-r3.zip` 是早期未完整下载的发布包（26.5 MB，zip 结构不完整，`unzip` 报错），已加入 `.gitignore`，不应作为构建输入。
+已删除：不完整/损坏的发布包、重复的局部提取目录（`lyw-rkdev-boards/`、`RKdev/`）。`lyw-OS` 放在根目录 `./lyw-OS` 并已忽略。
 
 ## 本地保留、不纳入 git 的大文件
 
 - `ai/`：原厂逆向仓库（47 MB）
-- `build-output/*.img.gz`：构建产物（356 MB / 421 MB）
-- `rockchip-kernel-6.1.tar.gz`、`rockchip-kernel-6.12.tar.gz`、`linux-6.18.71*.tar.gz`
+- `lyw-OS/`：iNextOS AI733 参考克隆（16 MB 工作树 + 7 MB .git）
+- `build-output/*.img.gz`：当前唯一镜像（357 MB）
 - `venv/`：主机侧 SSH 自动化 Python 环境
+- 根目录其它研究 scratch / tarballs（已加入 `.gitignore`）

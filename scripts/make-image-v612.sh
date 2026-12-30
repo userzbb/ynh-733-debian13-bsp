@@ -5,12 +5,19 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$SCRIPT_DIR/common.sh"
 
 cd "$BUILD_DIR"
-R="$ROOTFS3"
+R="$ROOTFS"
 for m in "$R/proc" "$R/sys" "$R/dev/pts" "$R/dev" "$R/run"; do
     umount "$m" 2>/dev/null || true
 done
 
 GUID=$(cat /proc/sys/kernel/random/uuid)
+
+# Install the AI733 MCU poweroff hook (validated user-space shutdown path).
+AI733_HOOK="${AI733_HOOK:-$SCRIPT_DIR/../configs/ai733-mcu-poweroff.sh}"
+if [ -f "$AI733_HOOK" ]; then
+    install -D -m 0755 "$AI733_HOOK" "$R/usr/lib/systemd/system-shutdown/ai733-mcu-poweroff"
+fi
+
 echo "PARTUUID=$GUID" > "$BUILD_DIR/partuuid-v612.txt"
 mkdir -p "$R/extlinux"
 cat > "$R/etc/fstab" <<EOF
