@@ -6,14 +6,14 @@
 cd build-output
 sha256sum -c ai733-debian13-vendor6.12.69.img.gz.sha256
 gzip -dc ai733-debian13-vendor6.12.69.img.gz | sha256sum
-# 应为 42afa730c1be4cbc9dcbfd361d05943fef32238ab1f74bd05fbf0964113225b6
+# 应为 e4ef00da8940d1ea4996ae43ae9b778a2d13143bc0b20af4858de64dc2e6b84f
 ```
 
 当前镜像 SHA256：
 
-- `.img.gz`：`0709b7214872b19a61762476ae972d99f521683370acaa8d03e6cc256f4a23dc`
-- 解压 `.img`：`42afa730c1be4cbc9dcbfd361d05943fef32238ab1f74bd05fbf0964113225b6`
-- PARTUUID：`3bff8d4d-ab01-4923-ae35-faa56aafa5ef`
+- `.img.gz`：`3d3ef06bb4fa776a8e6e7646da6bd15078833070949ee8acfad5f3deb4802566`
+- 解压 `.img`：`e4ef00da8940d1ea4996ae43ae9b778a2d13143bc0b20af4858de64dc2e6b84f`
+- PARTUUID：`47e084a1-2804-479e-a3aa-fc6c88b2222c`
 
 ## 2. 写 SD 卡（推荐先验证）
 

@@ -81,7 +81,7 @@ extlinux（U-Boot 读取）：
 ```text
 kernel /boot/Image
 fdt    /boot/vendor-boot-fdt.dtb   # 本轮已替换为新源 DTS 编译的 DTB
-append root=PARTUUID=3bff8d4d-ab01-4923-ae35-faa56aafa5ef rootfstype=ext4 rootwait rw \
+append root=PARTUUID=47e084a1-2804-479e-a3aa-fc6c88b2222c rootfstype=ext4 rootwait rw \
        console=ttyS2,1500000n8 earlycon=uart8250,mmio32,0xfeb50000 cma=256M
 ```
 

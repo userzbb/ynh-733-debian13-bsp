@@ -55,6 +55,10 @@ rk_pcie_remove+... Oops → Kernel panic
 | `CONFIG_BRCMFMAC` | m | WiFi（替代 vendor `bcmdhd`） |
 | `CONFIG_BCMDHD` | 关闭 | 缺原厂 `fw_bcmdhd.bin` |
 | `CONFIG_I2C_CHARDEV` | y | `/dev/i2c-4` 供 MCU hook 使用 |
+| `CONFIG_SENSORS_PWM_FAN` | y | 风扇 `pwm-fan`/hwmon |
+| `CONFIG_RTC_DRV_PCF8563` | y | 板载 RTC，并给 AP6398S 提供 32.768 kHz LPO |
+| `CONFIG_R8169` | m | 两颗 RTL8168h（PCIe）网卡驱动 |
+| `CONFIG_LEDS_TRIGGERS` / `LEDS_TRIGGER_HEARTBEAT` | y | 绿灯 heartbeat 触发 |
 
 ## 自写私有驱动
 

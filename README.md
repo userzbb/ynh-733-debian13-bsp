@@ -10,12 +10,12 @@ AI733 / YNH-733（RK3588）主板的 Linux 自编工程：**Debian 13（trixie�
 
 | 文件 | 说明 | SHA256 |
 |---|---|---|
-| `ai733-debian13-vendor6.12.69.img.gz` | Debian 13 + vendor 6.12.69，357 MB（解压 8 GiB） | `0709b7214872b19a61762476ae972d99f521683370acaa8d03e6cc256f4a23dc` |
-| `ai733-debian13-vendor6.12.69.img`（解压后） | 8 GiB 磁盘镜像 | `42afa730c1be4cbc9dcbfd361d05943fef32238ab1f74bd05fbf0964113225b6` |
+| `ai733-debian13-vendor6.12.69.img.gz` | Debian 13 + vendor 6.12.69，357 MB（解压 8 GiB） | `3d3ef06bb4fa776a8e6e7646da6bd15078833070949ee8acfad5f3deb4802566` |
+| `ai733-debian13-vendor6.12.69.img`（解压后） | 8 GiB 磁盘镜像 | `e4ef00da8940d1ea4996ae43ae9b778a2d13143bc0b20af4858de64dc2e6b84f` |
 | `rk3588-ai-733.dtb` / `vendor-boot-fdt.dtb` | 新源 DTS 编译出的 279 KB DTB | 文件随 `build-output/` |
 | `*.sha256` | 镜像校验文件 | 与上表一致 |
 
-镜像的 rootfs 分区 PARTUUID：`3bff8d4d-ab01-4923-ae35-faa56aafa5ef`。
+镜像的 rootfs 分区 PARTUUID：`47e084a1-2804-479e-a3aa-fc6c88b2222c`。
 
 ## 硬件概要（已按 `lyw-OS` 真值修正）
 

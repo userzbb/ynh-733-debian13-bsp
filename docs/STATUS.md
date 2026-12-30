@@ -9,6 +9,7 @@
 - [x] 明确旧 `ai/vendor/dts/boot-fdt.dtb` 的缺陷：PCIe 缺 `config` reg 段会 Oops；含 `rk3588-linux.dtsi` 的 `fiq-debugger`/`dmc` 会静默启动
 - [x] 将 `lyw-OS` AI733 DTS 适配到 vendor 6.12.69（`hdptxphy0/1` 标签、使能、公共 dtsi），生成 `configs/dts/`
 - [x] 用新 DTS 编译 DTB（279 KB），`fdtget` 校验通过：uart2、stdout-path、无 fiq、dmc disabled、两个 PCIe `reg-names` 含 `config`、LED/fan/gpio-innohi okay
+- [x] 补充原厂外设所需配置并重新编译 `Image/modules`：`SENSORS_PWM_FAN=y`、`RTC_DRV_PCF8563=y`、`R8169=m`、`LEDS_TRIGGERS=y`、`LEDS_TRIGGER_HEARTBEAT=y`
 - [x] 重新打包唯一镜像：`ai733-debian13-vendor6.12.69.img.gz`（357 MB，SHA256 见 README）
 - [x] 安装 MCU 用户态 shutdown hook（`configs/ai733-mcu-poweroff.sh` → `/usr/lib/systemd/system-shutdown/ai733-mcu-poweroff`）
 - [x] 删除旧 mainline 6.18.48 镜像/配置/脚本，以及 VM 中旧 rootfs/旧 6.1 源码/旧镜像和过期产物
