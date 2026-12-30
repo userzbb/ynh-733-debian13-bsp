@@ -43,4 +43,4 @@
 1. 接板/串口，先刷当前唯一镜像到 SD（不动 eMMC），按 `docs/FLASHING.md` 收集启动日志。
 2. 若串口无输出/挂根：按 `docs/HARDWARE.md` 的启动链和 DTB 校验项排查；必要时退回 vendor 6.1 对照。
 3. 逐项验收网口、MCU 关机/重启、风扇、LED、WiFi、HDMI。
-4. 再做看门狗喂狗、bcmdhd/libmali/RKNN/MPP 用户态补齐。
+4. 再做看门狗喂狗、bcmdhd/libmali/RKNN/MPP 用户态补齐；完整清单见 [docs/DRIVER-TODO.md](DRIVER-TODO.md)。

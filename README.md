@@ -54,6 +54,7 @@ AI733 / YNH-733（RK3588）主板的 Linux 自编工程：**Debian 13（trixie�
 - [docs/HARDWARE.md](docs/HARDWARE.md)：AI733 硬件事实、启动链、引脚与外设
 - [docs/FLASHING.md](docs/FLASHING.md)：校验、写 SD/eMMC、串口与首次启动检查
 - [docs/STATUS.md](docs/STATUS.md)：当前进度、未验证项、待办
+- [docs/DRIVER-TODO.md](docs/DRIVER-TODO.md)：驱动待做项与实机验收清单
 - [docs/SOURCES.md](docs/SOURCES.md)：上游仓库、提交、issue/PR 与参考资料
 
 ## 快速开始
