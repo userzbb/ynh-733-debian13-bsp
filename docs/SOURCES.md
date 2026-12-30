@@ -2,7 +2,7 @@
 
 ## 当前主要参考：lyw-OS
 
-- 仓库：`https://github.com/linyueweia/lyw-OS`，本地克隆在 **`./lyw-OS`**（工作区根目录，已 `.gitignore`）
+- 仓库：[linyueweia/lyw-OS](https://github.com/linyueweia/lyw-OS)，本地克隆在 **`./lyw-OS`**（工作区根目录，已 `.gitignore`）
 - 当前提交：`477ba0c`（2026-12-30）
 - 关键内容：
   - `boards/ai-733/board.toml`：AI733 唯一事实源（网口、无线、分区、LED、风扇、MCU、DTS）
@@ -23,19 +23,19 @@
 
 ## 原厂逆向/硬件事实
 
-- `linyueweia/ai`（本地 `./ai`，commit `b790f19`，不纳入本仓库）
+- [linyueweia/ai](https://github.com/linyueweia/ai)（本地 `./ai`，commit `b790f19`，不纳入本仓库）
   - 原厂 Debian 11 备份、原厂 Android 12、Armbian 26.11.3、fnOS v1.1.31 的四条线提取产物
   - 提供旧 `boot-fdt.dtb`、`mcu/`、`meta/HARDWARE-FACTS.md` 等；**其 DTB 已降级为交叉参考，不再作为启动 DTB**
-- `linyueweia/ai-ff`：`lyw-OS` 所述实机成败真值来源，目前 public GitHub 404
-- `linyueweia/ai-ii`：`lyw-OS` 称已删库；目前 GitHub 404
-- 厂商：深圳音诺恒科技有限公司 `http://www.innohi.com.cn/`（YNH-733/AI-733 产品资料）
+- [linyueweia/ai-ff](https://github.com/linyueweia/ai-ff)：`lyw-OS` 所述实机成败真值来源，目前 public GitHub 404
+- [linyueweia/ai-ii](https://github.com/linyueweia/ai-ii)：`lyw-OS` 称已删库；目前 GitHub 404
+- 厂商：深圳音诺恒科技有限公司 [innohi.com.cn](http://www.innohi.com.cn/)（YNH-733/AI-733 产品资料）
 
 ## 内核与板包
 
 | 项目 | 地址 / 版本 | 本地位置 |
 |---|---|---|
-| Rockchip vendor 内核 | `rockchip-linux/kernel` `develop-6.12`，6.12.69 | `$BUILD_DIR/vendor-6.12`（VM） |
-| Rockchip vendor 内核（回退参考） | `rockchip-linux/kernel` `develop-6.1`，6.1.172 | 已从 VM 清理，可按需重下 |
+| Rockchip vendor 内核 | [rockchip-linux/kernel](https://github.com/rockchip-linux/kernel) `develop-6.12`，6.12.69 | `$BUILD_DIR/vendor-6.12`（VM） |
+| Rockchip vendor 内核（回退参考） | [rockchip-linux/kernel](https://github.com/rockchip-linux/kernel) `develop-6.1`，6.1.172 | 已从 VM 清理，可按需重下 |
 | 主线板包参考 | [linyueweia/lyw-rkdev-boards](https://github.com/linyueweia/lyw-rkdev-boards)，commit `8c154be` | 不保存，见链接 |
 | RKdev 恢复系统参考 | [dqsq2e2/RKdev](https://github.com/dqsq2e2/RKdev)，commit `7be810c` | 不保存，见链接 |
 

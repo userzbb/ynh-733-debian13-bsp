@@ -81,9 +81,9 @@ gzip -dc ai733-debian13-vendor6.12.69.img.gz \
 
 ## 参考与致谢
 
-- iNextOS AI733 板级资料：`lyw-OS`（本地克隆，commit `477ba0c`）
+- iNextOS AI733 板级资料：[linyueweia/lyw-OS](https://github.com/linyueweia/lyw-OS)（本地克隆，commit `477ba0c`）
 - 原厂逆向提取：[linyueweia/ai](https://github.com/linyueweia/ai)
-- Rockchip 内核：`rockchip-linux/kernel` `develop-6.12`（6.12.69）
+- Rockchip 内核：[rockchip-linux/kernel](https://github.com/rockchip-linux/kernel) `develop-6.12`（6.12.69）
 - 主线板包：[linyueweia/lyw-rkdev-boards](https://github.com/linyueweia/lyw-rkdev-boards)
 - 恢复系统：[dqsq2e2/RKdev](https://github.com/dqsq2e2/RKdev)
 - 公开 issue/PR：[ai#1](https://github.com/linyueweia/ai/issues/1)、[ai#2](https://github.com/linyueweia/ai/pull/2)

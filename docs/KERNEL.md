@@ -13,7 +13,7 @@
 
 旧的 vendor 6.1 仅作对照/回退参考；旧的 mainline 6.18.48 镜像和配置已从本仓库删除。
 
-## DTS 迁移：从 `lyw-OS` 到 vendor 6.12
+## DTS 迁移：从 [linyueweia/lyw-OS](https://github.com/linyueweia/lyw-OS) 到 vendor 6.12
 
 旧镜像用的 `ai/vendor/dts/boot-fdt.dtb` 是 11719 行反编译树，已被 `lyw-OS` 实机证明缺少 PCIe 的 `config` reg 段，会触发：
 

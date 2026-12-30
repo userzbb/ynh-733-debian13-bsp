@@ -4,7 +4,7 @@
 
 ## 已完成
 
-- [x] 克隆 `lyw-OS` 到工作区根目录 `./lyw-OS`（commit `477ba0c`，已加入 `.gitignore`）
+- [x] 克隆 [linyueweia/lyw-OS](https://github.com/linyueweia/lyw-OS) 到工作区根目录 `./lyw-OS`（commit `477ba0c`，已加入 `.gitignore`）
 - [x] 读取 `lyw-OS/boards/ai-733`：AI733 硬件真值 DTB/DTS（fnOS 6.18.18）、板级 DTS 源码、原理/引脚事实、MCU 关机 hook
 - [x] 明确旧 `ai/vendor/dts/boot-fdt.dtb` 的缺陷：PCIe 缺 `config` reg 段会 Oops；含 `rk3588-linux.dtsi` 的 `fiq-debugger`/`dmc` 会静默启动
 - [x] 将 `lyw-OS` AI733 DTS 适配到 vendor 6.12.69（`hdptxphy0/1` 标签、使能、公共 dtsi），生成 `configs/dts/`
@@ -14,8 +14,8 @@
 - [x] 安装 MCU 用户态 shutdown hook（`configs/ai733-mcu-poweroff.sh` → `/usr/lib/systemd/system-shutdown/ai733-mcu-poweroff`）
 - [x] 删除旧 mainline 6.18.48 镜像/配置/脚本，以及 VM 中旧 rootfs/旧 6.1 源码/旧镜像和过期产物
 - [x] 删除 `upstream-refs/` 参考快照；文档改为上游仓库链接，不再复制第三方源码
-- [x] 本地镜像/产物 SHA256 重新生成并校验：`.img` 解压哈希 `42af…`，`.img.gz` 哈希 `0709…`
-- [x] 文档全部更新为新的 lyw-OS/6.12 事实与唯一镜像
+- [x] 本地镜像/产物 SHA256 重新生成并校验：`.img` 解压哈希 `e4ef…`，`.img.gz` 哈希 `3d3e…`
+- [x] 文档全部更新为新的 [linyueweia/lyw-OS](https://github.com/linyueweia/lyw-OS)/6.12 事实与唯一镜像
 
 ## 未验证（需实机）
 

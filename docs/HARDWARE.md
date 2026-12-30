@@ -2,8 +2,8 @@
 
 硬件事实优先采用以下两个来源，按可信度排序：
 
-1. **`lyw-OS` 的 AI733 板级资料**：`lyw-OS/boards/ai-733/truth/`（fnOS 6.18.18 实机提取的真值 DTB/DTS，880 节点）以及 `lyw-OS/boards/ai-733/board.toml`、`dts/rk3588-ai-733.dts`。该仓记录 AI733 在 vendor 6.1 / iNextOS 上已实机验收（MCU 关机 2026-12-19、风扇 2026-12-27 等）。
-2. **`ai` 原厂逆向仓库**（本地忽略）：原厂 Debian/Android 镜像提取的 DTB/DTS、GPIO、MCU 脚本等，用于补充原始硬件事项；其 `boot-fdt.dtb` 已被 `lyw-OS` 证实有 PCIe `config` 段缺失问题，**不再用作本仓库 DTB**。
+1. **[linyueweia/lyw-OS](https://github.com/linyueweia/lyw-OS) 的 AI733 板级资料**：`lyw-OS/boards/ai-733/truth/`（fnOS 6.18.18 实机提取的真值 DTB/DTS，880 节点）以及 `lyw-OS/boards/ai-733/board.toml`、`dts/rk3588-ai-733.dts`。该仓记录 AI733 在 vendor 6.1 / iNextOS 上已实机验收（MCU 关机 2026-12-19、风扇 2026-12-27 等）。
+2. **[linyueweia/ai](https://github.com/linyueweia/ai) 原厂逆向仓库**（本地忽略）：原厂 Debian/Android 镜像提取的 DTB/DTS、GPIO、MCU 脚本等，用于补充原始硬件事项；其 `boot-fdt.dtb` 已被 `lyw-OS` 证实有 PCIe `config` 段缺失问题，**不再用作本仓库 DTB**。
 
 ## 主板
 
@@ -14,7 +14,7 @@
 | GPU / NPU | Mali-G610（vendor `MALI_BIFROST` / CSF）/ RKNPU 6 TOPS |
 | 内存 | 8 GB LPDDR4X，板载不可扩展 |
 | 存储 | 128 GB eMMC（`mmcblk2`，Linux 约 116.5 GiB）；TF 卡槽（`mmc1`/`sdmmc`） |
--| 有线网络 | **2× RTL8168h，走 PCIe**：`0003:31:00.0` → eth0（LAN），`0002:21:00.0` → eth1；真值树中 `gmac0/gmac1` 为 disabled，不编造 PHY 参数 |
+| 有线网络 | **2× RTL8168h，走 PCIe**：`0003:31:00.0` → eth0（LAN），`0002:21:00.0` → eth1；真值树中 `gmac0/gmac1` 为 disabled，不编造 PHY 参数 |
 | 无线 | AP6398S，SDIO `mmc@fe2d0000`，`brcmfmac`；`WL_REG_ON=GPIO4_PC2`（低有效）；LPO 来自 `pcf8563` |
 | 显示/视频 | HDMI OUT 走 HDMI1（`fdea0000`，`enable-gpios=GPIO3_PC7`）；有媒体解码/编码节点；HDMI IN 需实机再确认 |
 | 扩展 | SATA0 已使能；USB2/USB3；多路 UART/I2C/PWM；`pcie2x1l0/l1` 用于两颗网卡，`pcie2x1l2` disabled |
