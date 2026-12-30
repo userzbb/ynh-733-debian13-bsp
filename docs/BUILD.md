@@ -40,7 +40,7 @@ $PARTS_DIR/env1.bin
 $PARTS_DIR/recovery.ext4
 ```
 
-`upstream-refs/` 只保留完整参考仓库快照 `lyw-rkdev-boards_repo/` 和 `RKdev_repo/`；AI733 最新板级资料见根目录本地克隆 `lyw-OS/`（已 gitignore，commit `477ba0c`）。
+参考仓库不保存在本项目中；需要时从上游链接获取（`lyw-rkdev-boards`、`RKdev`）。AI733 最新板级资料见根目录本地克隆 `lyw-OS/`（已 gitignore，commit `477ba0c`）。
 
 ## 3. 编译内核与 DTB
 

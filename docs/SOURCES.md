@@ -36,17 +36,12 @@
 |---|---|---|
 | Rockchip vendor 内核 | `rockchip-linux/kernel` `develop-6.12`，6.12.69 | `$BUILD_DIR/vendor-6.12`（VM） |
 | Rockchip vendor 内核（回退参考） | `rockchip-linux/kernel` `develop-6.1`，6.1.172 | 已从 VM 清理，可按需重下 |
-| 主线板包参考 | `linyueweia/lyw-rkdev-boards`，commit `8c154be` | `upstream-refs/lyw-rkdev-boards_repo/` |
-| RKdev 恢复系统参考 | `dqsq2e2/RKdev`，commit `7be810c` | `upstream-refs/RKdev_repo/` |
+| 主线板包参考 | [linyueweia/lyw-rkdev-boards](https://github.com/linyueweia/lyw-rkdev-boards)，commit `8c154be` | 不保存，见链接 |
+| RKdev 恢复系统参考 | [dqsq2e2/RKdev](https://github.com/dqsq2e2/RKdev)，commit `7be810c` | 不保存，见链接 |
 
-## `upstream-refs/` 快照
+## 上游参考不留快照
 
-只保留构建/查阅需要的完整参考仓库快照（嵌套 `.git` 已去除）：
-
-- `upstream-refs/lyw-rkdev-boards_repo/`
-- `upstream-refs/RKdev_repo/`
-
-已删除：不完整/损坏的发布包、重复的局部提取目录（`lyw-rkdev-boards/`、`RKdev/`）。`lyw-OS` 放在根目录 `./lyw-OS` 并已忽略。
+本项目不再复制第三方仓库到 `upstream-refs/`；需要时通过上面的上游链接获取。`lyw-OS` 放在根目录 `./lyw-OS` 并已忽略。
 
 ## 本地保留、不纳入 git 的大文件
 

@@ -42,9 +42,6 @@ AI733 / YNH-733（RK3588）主板的 Linux 自编工程：**Debian 13（trixie�
 ├── fw/                         WiFi/regulatory 固件输入
 ├── patches/                    私有驱动内核补丁
 ├── scripts/                    rootfs/镜像打包脚本（路径集中在 common.sh）
-├── upstream-refs/              仅保留完整上游参考快照
-│   ├── lyw-rkdev-boards_repo/  RK3588 主线板包参考
-│   └── RKdev_repo/             主线 U-Boot 恢复系统参考
 ├── lyw-OS/                     [本地克隆，已 gitignore] iNextOS AI733 板级资料
 ├── ai/                         [本地逆向资料，已 gitignore]
 └── venv/                       [本地 SSH 自动化环境，已 gitignore]
@@ -87,5 +84,6 @@ gzip -dc ai733-debian13-vendor6.12.69.img.gz \
 - iNextOS AI733 板级资料：`lyw-OS`（本地克隆，commit `477ba0c`）
 - 原厂逆向提取：[linyueweia/ai](https://github.com/linyueweia/ai)
 - Rockchip 内核：`rockchip-linux/kernel` `develop-6.12`（6.12.69）
-- 主线板包：`lyw-rkdev-boards_repo`；恢复系统：`RKdev_repo`
+- 主线板包：[linyueweia/lyw-rkdev-boards](https://github.com/linyueweia/lyw-rkdev-boards)
+- 恢复系统：[dqsq2e2/RKdev](https://github.com/dqsq2e2/RKdev)
 - 公开 issue/PR：[ai#1](https://github.com/linyueweia/ai/issues/1)、[ai#2](https://github.com/linyueweia/ai/pull/2)

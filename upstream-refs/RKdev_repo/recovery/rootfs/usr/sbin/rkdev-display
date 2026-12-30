@@ -1,4 +1,0 @@
-#!/bin/sh
-export TERM=linux
-/usr/bin/rkdev --display
-exec /sbin/getty 38400 tty1 linux

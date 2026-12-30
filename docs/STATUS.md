@@ -12,7 +12,7 @@
 - [x] 重新打包唯一镜像：`ai733-debian13-vendor6.12.69.img.gz`（357 MB，SHA256 见 README）
 - [x] 安装 MCU 用户态 shutdown hook（`configs/ai733-mcu-poweroff.sh` → `/usr/lib/systemd/system-shutdown/ai733-mcu-poweroff`）
 - [x] 删除旧 mainline 6.18.48 镜像/配置/脚本，以及 VM 中旧 rootfs/旧 6.1 源码/旧镜像和过期产物
-- [x] 保留 `upstream-refs/` 仅两份完整参考快照：`lyw-rkdev-boards_repo/`、`RKdev_repo/`
+- [x] 删除 `upstream-refs/` 参考快照；文档改为上游仓库链接，不再复制第三方源码
 - [x] 本地镜像/产物 SHA256 重新生成并校验：`.img` 解压哈希 `42af…`，`.img.gz` 哈希 `0709…`
 - [x] 文档全部更新为新的 lyw-OS/6.12 事实与唯一镜像
 

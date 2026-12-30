@@ -1,3 +1,0 @@
-#!/bin/sh
-hostname bq3588c-recovery
-syslogd -C256

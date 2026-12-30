@@ -1,3 +1,0 @@
-#!/bin/sh
-hostname aiot-3588a2-recovery
-syslogd -C256
