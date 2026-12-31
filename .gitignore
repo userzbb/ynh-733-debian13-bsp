@@ -26,6 +26,10 @@
 /innohi_product.html
 /ai-733-release-manifest.json
 
+# Python
+__pycache__/
+*.pyc
+
 # OS/editor
 .DS_Store
 Thumbs.db
