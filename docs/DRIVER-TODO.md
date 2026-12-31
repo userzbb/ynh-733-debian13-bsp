@@ -6,7 +6,7 @@
 目标：在不换系统版本的前提下，把 AI733 的原厂硬件能力逐项补齐；以下条目按优先级排列。
 
 > 参考仓库：[linyueweia/lyw-OS](https://github.com/linyueweia/lyw-OS)（vendor 6.1）、[linyueweia/lyw-fn](https://github.com/linyueweia/lyw-fn)（6.18/fnOS）、[linyueweia/lyw-rkdev-boards](https://github.com/linyueweia/lyw-rkdev-boards)（板包/loader）、[linyueweia/lyw-rkweb](https://github.com/linyueweia/lyw-rkweb)（U-Boot Web 刷机）、[linyueweia/ai](https://github.com/linyueweia/ai)、[rockchip-linux/kernel](https://github.com/rockchip-linux/kernel)。
-> `ai-ff` / `ai-ii` 已不可访问（GitHub 404），不作为可用仓库；只作为 `lyw-OS` 文档中的历史引用。所有相关仓库目前都没有 `gpio-innohi` / `mcu_s105` / `misc_power_en` 驱动源码。
+> 所有相关仓库目前都没有 `gpio-innohi` / `mcu_s105` / `misc_power_en` 驱动源码。
 
 ## P0：必须先做（能否稳定运行）
 

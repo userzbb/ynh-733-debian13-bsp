@@ -10,8 +10,6 @@
   - `boards/ai-733/truth/`：fnOS 6.18.18 实机提取真值 DTB/DTS、SHA256、来源说明
   - `boards/ai-733/assets/ai733-mcu-poweroff`：用户态 MCU 断电 hook（Python；本仓库改为 shell 版以适配无 python3 的 rootfs）
   - `docs/`、`tools/`：DTS/DTB 校验、启动静默排查、板级契约
-- 该仓库记录的实机状态（iNextOS/vendor 6.1）：AI733 已实机验收；MCU 关机修复 2026-12-19、风扇修复 2026-12-27。注意：**不是本仓库 6.12 镜像的实机结论**。
-- 该仓库弃用旧 `linyueweia/ai` 的 `boot-fdt.dtb`（11719 行反编译树，PCIe 缺 `config` reg 段会 Oops），并说明 `ai-ff`/`ai-ii` 已不可访问（GitHub 404）。
 
 ## AI-733 相关仓库梳理（2026-12-31）
 
@@ -40,10 +38,8 @@
 ## 原厂逆向/硬件事实
 
 - [linyueweia/ai](https://github.com/linyueweia/ai)（本地 `./ai`，commit `b790f19`，不纳入本仓库）
-  - 原厂 Debian 11 备份、原厂 Android 12、Armbian 26.11.3、fnOS v1.1.31 的四条线提取产物
-  - 提供旧 `boot-fdt.dtb`、`mcu/`、`meta/HARDWARE-FACTS.md` 等；**其 DTB 已降级为交叉参考，不再作为启动 DTB**
-- [linyueweia/ai-ff](https://github.com/linyueweia/ai-ff)：`lyw-OS` 所述实机成败真值来源，目前 public GitHub 404
-- [linyueweia/ai-ii](https://github.com/linyueweia/ai-ii)：`lyw-OS` 称已删库；目前 GitHub 404
+  - 原厂 Debian 11 备份、原厂 Android 12、Armbian 26.11.3、fnOS v1.1.31 四条线提取产物
+  - 提供 `mcu/`、`meta/HARDWARE-FACTS.md` 等；旧 `boot-fdt.dtb` 已降级为交叉参考
 - 厂商：深圳音诺恒科技有限公司 [innohi.com.cn](http://www.innohi.com.cn/)（YNH-733/AI-733 产品资料）
 
 ## 内核与板包
