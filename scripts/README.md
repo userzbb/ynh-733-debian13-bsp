@@ -8,11 +8,19 @@ BUILD_DIR=/opt/ai733-build ./scripts/make-image-v612.sh
 
 当前只维护 vendor 6.12.69 一个版本。
 
+VM 上的目录布局：
+
+```
+/home/miku/ai733/
+├── build/   # 构建树：rootfs3、vendor-6.12、parts、board、patches、产物
+└── tools/   # 辅助脚本：ebk.py、ext4_reader.py、fdt2dts.py
+```
+
 `common.sh` 变量：
 
 | 变量 | 默认值 | 用途 |
 |---|---|---|
-| `BUILD_DIR` | `/home/miku/ai733-build` | 构建根目录（唯一必须修改的路径） |
+| `BUILD_DIR` | `/home/miku/ai733/build` | 构建根目录（唯一必须修改的路径） |
 | `ROOTFS` | `$BUILD_DIR/rootfs3` | Debian 13 arm64 rootfs |
 | `VENDOR612_DIR` | `$BUILD_DIR/vendor-6.12` | Rockchip vendor 6.12.69 内核树 |
 | `PARTS_DIR` | `$BUILD_DIR/parts` | loader/env/recovery 启动片段 |

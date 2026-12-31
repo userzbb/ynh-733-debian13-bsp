@@ -7,7 +7,7 @@ export BUILD_DIR=/opt/ai733-build
 ./scripts/make-image-v612.sh
 ```
 
-文中 `$BUILD_DIR` 指构建根目录（默认 `/home/miku/ai733-build`）。当前只维护一个版本：**Debian 13 + vendor 6.12.69**。
+文中 `$BUILD_DIR` 指构建根目录（默认 `/home/miku/ai733/build`）。当前只维护一个版本：**Debian 13 + vendor 6.12.69**。
 
 ## 1. 主机依赖
 
