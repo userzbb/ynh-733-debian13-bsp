@@ -16,6 +16,8 @@
 - [x] 删除 `upstream-refs/` 参考快照；文档改为上游仓库链接，不再复制第三方源码
 - [x] 本地镜像/产物 SHA256 重新生成并校验：`.img` 解压哈希 `e4ef…`，`.img.gz` 哈希 `3d3e…`
 - [x] 文档全部更新为新的 [linyueweia/lyw-OS](https://github.com/linyueweia/lyw-OS)/6.12 事实与唯一镜像
+- [x] 梳理全部 [linyueweia](https://github.com/linyueweia?tab=repositories) AI-733 相关仓库并写入 [docs/SOURCES.md](SOURCES.md)：`lyw-OS`、`lyw-fn`、`lyw-rkdev-boards`、`lyw-rkweb`、`fnnas-base-images`；确认所有仓库均无 `gpio-innohi`/`mcu_s105`/`misc_power_en` 驱动源码
+- [x] 从 [linyueweia/lyw-fn](https://github.com/linyueweia/lyw-fn) 补充可借鉴项：ES8388 音频节点、NPU `core_mask`、6.18 风扇 `pinctrl-names="default"` 与用户态调速差异；从 [lyw-OS](https://github.com/linyueweia/lyw-OS) 修正 MAC 事实（EEPROM 无有效 MAC，systemd persistent MAC 稳定）
 
 ## 未验证（需实机）
 
@@ -27,6 +29,7 @@
 - [ ] 风扇：`pwmchip0` / `hwmon` / 温控曲线 16/22/28/34/42℃
 - [ ] LED：绿灯 heartbeat、红灯 off
 - [ ] WiFi（AP6398S/brcmfmac）、蓝牙、SATA、HDMI 输出、音频、摄像头、GPU、NPU
+- [ ] 对照 `lyw-fn` 的 6.18 DTS：本仓库当前 DTS 缺 ES8388 音频节点与 `core_mask = NPU_CORE_ALL`，需按 6.12 驱动补齐并验证
 
 ## 当前缺口
 
@@ -37,6 +40,7 @@
 | `fw_bcmdhd.bin` 等 bcmdhd 固件 | 只能用 brcmfmac；AP 模式/吞吐未知 | 从原厂 rootfs 提取 / 向厂商索取 |
 | `libmali`、RKNN Runtime、MPP/RKAIQ 用户态 | GPU/NPU/摄像头体验不完整 | 从原厂 rootfs 提取或 Rockchip SDK 获取 |
 | 原厂内核/模块 | 私有驱动实现确认 | 卖家提供原厂备份或 boot 分区/`/lib/modules` |
+| ES8388 音频 / NPU `core_mask` | 当前 6.12 DTS 还没有 `lyw-fn` 那两项 | 以 [lyw-fn](https://github.com/linyueweia/lyw-fn) 的 6.18 实机 DTS 为蓝本，按 6.12 驱动移植 |
 
 ## 下一步
 

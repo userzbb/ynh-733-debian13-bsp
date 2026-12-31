@@ -2,11 +2,11 @@
 
 更新时间：2026-12-31
 
-当前镜像：`build-output/ai733-debian13-vendor6.12.69.img.gz`（Debian 13 + Rockchip vendor 6.12.69）。  
+当前镜像：`build-output/ai733-debian13-vendor6.12.69.img.gz`（Debian 13 + Rockchip vendor 6.12.69）。
 目标：在不换系统版本的前提下，把 AI733 的原厂硬件能力逐项补齐；以下条目按优先级排列。
 
-> 参考仓库：[linyueweia/lyw-OS](https://github.com/linyueweia/lyw-OS)、[linyueweia/ai](https://github.com/linyueweia/ai)、[rockchip-linux/kernel](https://github.com/rockchip-linux/kernel)。  
-> `ai-ff` / `ai-ii` 已不可访问（GitHub 404），不作为可用仓库；只作为 `lyw-OS` 文档中的历史引用。
+> 参考仓库：[linyueweia/lyw-OS](https://github.com/linyueweia/lyw-OS)（vendor 6.1）、[linyueweia/lyw-fn](https://github.com/linyueweia/lyw-fn)（6.18/fnOS）、[linyueweia/lyw-rkdev-boards](https://github.com/linyueweia/lyw-rkdev-boards)（板包/loader）、[linyueweia/lyw-rkweb](https://github.com/linyueweia/lyw-rkweb)（U-Boot Web 刷机）、[linyueweia/ai](https://github.com/linyueweia/ai)、[rockchip-linux/kernel](https://github.com/rockchip-linux/kernel)。
+> `ai-ff` / `ai-ii` 已不可访问（GitHub 404），不作为可用仓库；只作为 `lyw-OS` 文档中的历史引用。所有相关仓库目前都没有 `gpio-innohi` / `mcu_s105` / `misc_power_en` 驱动源码。
 
 ## P0：必须先做（能否稳定运行）
 
@@ -47,7 +47,8 @@
 
 ### 6. 音频（ES8388 / ES8328 + I2S + sound）
 - 现状：内核已打开 `SND_SOC_ES8328=m`、`SND_SOC_ES8328_I2C=m`，但新 DTS 没有 audio codec / I2S / sound 节点（真值 DTS 有 `es8388`、`sound`、`i2s`）。
-- 待做：从真值 DTS 恢复 codec/I2S/sound 节点、GPIO/供电/时钟；确认实际 codec 是 ES8388 还是 ES8328 兼容；`alsa-utils` 测试播放/录音。
+- 参考：[linyueweia/lyw-fn](https://github.com/linyueweia/lyw-fn) 的 6.18 实机 DTS 已补回 ES8388：`i2c7@11` + `simple-audio-card` 绑定 `i2s0_8ch`，主线 `es8328` 驱动匹配 `everest,es8388`/`everest,es8328`，四路 supply 取 RK806 `bd_pldo_reg2/reg4`；可作为本仓库补齐节点的直接蓝本。
+- 待做：按 `lyw-fn` 与真值 DTS 恢复 codec/I2S/sound 节点、GPIO/供电/时钟；确认实际 codec 是 ES8388 还是 ES8328 兼容；`alsa-utils` 测试播放/录音。
 - 验收：`aplay -l` 出现声卡；耳机/喇叭播放正常；录音通路可用。
 
 ### 7. CAN
@@ -73,7 +74,7 @@
 ### 11. 其它外设复核
 - SATA0、USB2/USB3 host、UART0/3/7、RTC（PCF8563）、PWM 风扇、LED 均已在 DTS/配置中出现，但需实机逐项确认。
 - 特别是：
-  - 风扇：`pwm-fan` + PWM1 m1 + `pinctrl-names="active"` + 温控 16/22/28/34/42℃；
+  - 风扇：`pwm-fan` + PWM1 m1 + `pinctrl-names="active"`（vendor 6.1 线；`lyw-fn` 6.18 改为 `"default"` + 用户态 `pwm-fancontrol.service`，6.12 需实测确认）+ 温控 16/22/28/34/42℃；
   - RTC/时钟：`pcf8563@51` 在 i2c6，给 AP6398S 提供 32.768 kHz LPO；
   - LED：绿灯 `LIGHT_BOARD_BLUE` heartbeat、红灯 `LIGHT_BOARD_YELLOW` off。
 
@@ -85,7 +86,7 @@
 - 验收：`eglinfo`/`glmark2-es2` 显示 GPU 加速而非 llvmpipe；桌面无软件渲染卡顿。
 
 ### 13. RKNN Runtime（NPU 用户态）
-- 现状：内核 `CONFIG_ROCKCHIP_RKNPU=y`；无 `librknnrt.so` / rknn_server。
+- 现状：内核 `CONFIG_ROCKCHIP_RKNPU=y`；无 `librknnrt.so` / rknn_server。当前 DTS 为 `rknpu` + `rknpu_mmu`（`rknpu-supply`），`lyw-fn` 6.18 DTS 使用三核聚合节点（`pc/cna/core` 三段 reg + 三中断，分核 `fdac`/`fdad` disabled）并设置 `core_mask = NPU_CORE_ALL`；本仓库需按 6.12 驱动确认是否补 `core_mask`。
 - 待做：获取 Rockchip RKNN Toolkit2 / runtime（匹配 6.12 vendor 内核 ABI），部署模型测试 NPU 推理；确认 NPU 频率/电源域。
 - 验收：RKNN demo 成功推理，`/sys/kernel/debug/rknpu` 或性能统计显示 NPU 工作。
 
@@ -106,7 +107,8 @@ uname -a
 lsblk
 dmesg | grep -Ei 'pcie|r8169|brcm|mcu|innohi|pwm|led|rtc|es8328|es8388|can|hdmi|v4l2|npu|mali'
 ip -br link
-ethtool -P eth0; ethtool -P eth1
+ethtool -P eth0; ethtool -P eth1   # RTL8168h EEPROM 无有效 MAC，输出为空属正常
+ip link show eth0; cat /sys/class/net/eth0/addr_assign_type  # 稳定 MAC 走 systemd persistent policy
 i2cdetect -y 4
 i2cdetect -y 6
 cat /sys/class/leds/*/trigger

@@ -13,7 +13,7 @@
 
 旧的 vendor 6.1 仅作对照/回退参考；旧的 mainline 6.18.48 镜像和配置已从本仓库删除。
 
-## DTS 迁移：从 [linyueweia/lyw-OS](https://github.com/linyueweia/lyw-OS) 到 vendor 6.12
+## DTS 迁移：从 [linyueweia/lyw-OS](https://github.com/linyueweia/lyw-OS) / [linyueweia/lyw-fn](https://github.com/linyueweia/lyw-fn) 到 vendor 6.12
 
 旧镜像用的 `ai/vendor/dts/boot-fdt.dtb` 是 11719 行反编译树，已被 `lyw-OS` 实机证明缺少 PCIe 的 `config` reg 段，会触发：
 
@@ -33,7 +33,7 @@ rk_pcie_remove+... Oops → Kernel panic
 - 7 个 `gpio-hog`：`ext_3V3`、`ext_12V`、`ext_5V`、`usb20_host_pwren1`、`usb_net_module_power`、`usb30_host_pwren`、`vcc5v0_host_en`
 - 网卡：`gmac0/1 disabled`；两个 RTL8168h 由 PCIe 驱动（优先 `r8169`）
 - MCU：`i2c4` 用 `i2c4m3_xfer`（GPIO1_A2/A3）、50 kHz，`mcu_s105@40`；真值树只有 `compatible/reg/status`，没有 `mcu,system-power-controller`
-- 风扇：`&pwm1` `pinctrl-names = "active"`，`pwm-fan` 6 档，温控 16/22/28/34/42℃；6.12 的 `rockchip-pwm` 属性需实机确认
+- 风扇：`&pwm1` `pinctrl-names = "active"`，`pwm-fan` 6 档，温控 16/22/28/34/42℃；6.12 的 `rockchip-pwm` 属性需实机确认。注意 `lyw-fn` 的 6.18/fnOS 线用 `pinctrl-names = "default"`，并由用户态 `pwm-fancontrol.service` 调 PWM；vendor 6.1 与主线 6.18 不能互抄，6.12 以实际驱动要求为准
 - 显示/HDMI：6.12 只有 `hdptxphy0/1` 两个 PHY label，没有 6.1 的 `hdptxphy_hdmi0/1`；已在 `configs/dts/rk3588-hdmi-display.dtsi` 中改为 `&hdptxphy0/1` 并使能，`&hdptxphy0/1` 在板级 DTS 中也标为 okay
 - WiFi：AP6398S SDIO、`sdio-pwrseq`、`pcf8563` 32 kHz 时钟
 - LED：`LIGHT_BOARD_BLUE`（GPIO2_B6，heartbeat）/ `LIGHT_BOARD_YELLOW`（GPIO0_C5，off）
@@ -79,3 +79,5 @@ rk_pcie_remove+... Oops → Kernel panic
 - `libmali`、RKNN Runtime、MPP/RKAIQ 用户态闭源库
 - 实机串口日志、音频/摄像头/NPU/VPU/HDMI 全链路验证
 - `lyw-OS` 的 vendor 6.1 板级验收是在 iNextOS 上完成的；本仓库 6.12 需要对 DTS 属性兼容性逐项验证
+- 对照 `lyw-fn` 的 6.18 实机 DTS 补齐/验证：ES8388 模拟音频节点（`i2c7@11` + `simple-audio-card` 绑定 `i2s0_8ch`，RK806 `bd_pldo_reg2/reg4` 供电）和 NPU `core_mask = NPU_CORE_ALL`；当前 `configs/dts/` 还没有这些配置
+- `lyw-rkdev-boards` / `lyw-rkweb` 明确 DDR blob 必须使用 v1.18（v1.20/v1.24 在 SPL 前失败）；更换 loader 时不能混合 DDR 版本

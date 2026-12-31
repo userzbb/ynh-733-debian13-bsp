@@ -42,7 +42,7 @@
 
 - `pcie@fe170000`（`pcie2x1l0`）：`0002:21:00.0` → eth1；reset `GPIO1_B4` 高有效；`pinctrl` 单独 perstn 组；`vpcie3v3-supply = vcc3v3-pcie`
 - `pcie@fe180000`（`pcie2x1l1`）：`0003:31:00.0` → eth0；reset `GPIO4_PA2` 高有效；同样保留独立 `config` reg 段（vendor 6.12 基类原生提供 `pcie-apb/pcie-dbi/config`）
-- 驱动建议使用内核 `r8169`（`ethtool -P` MAC 稳定）；不要用 `r8168` 闭源驱动（EEPROM MAC 读不到会导致随机 MAC）
+- 驱动建议使用内核 `r8169`，并继续禁用 `r8168`；两颗 RTL8168h 的 EEPROM 无有效 MAC，`r8169`/`r8168` 都读不到（`ethtool -P` 为空，dmesg 会提示 random MAC）。按 `lyw-OS` 的实机结论，稳定 MAC 由 systemd `99-default.link` 的 `MACAddressPolicy=persistent` 按 machine-id 派生（重启稳定，machine-id 变则变），**不是驱动提供的 MAC**。
 
 ### MCU（i2c4 @ 0x40）
 
@@ -57,6 +57,7 @@
 - `pwm1`：PWM1 m1，GPIO1_D3，period 50000 ns（20 kHz）
 - `pwm-fan`：`cooling-levels = <0 50 100 150 200 255>`；iNextOS 产品曲线 `rockchip,temp-trips = <16000 1 22000 2 28000 3 34000 4 42000 5>`
 - vendor 6.1 的 `rockchip-pwm` 只查找 `pinctrl-names = "active"`；编译到 6.12 需确认驱动是否同样要求（本仓库新 DTS 暂保留 `"active"`）
+- `lyw-fn` 的 fnOS 6.18 线改为 `pinctrl-names = "default"`，并由用户态 `pwm-fancontrol.service` 读取 `/boot/board.json` 的 `fan` 段写 PWM；其 DTS 保留 `pwm-fan` 提供 hwmon，但不挂 `cooling-maps`，避免内核与用户态抢同一个 pwm1。本项目走 vendor 6.12，需按实际驱动确认采用哪一套。
 
 ### LED / 显示 / RTC / WiFi
 
@@ -65,13 +66,18 @@
 - 显示：`hdmi1` 使能 GPIO3_PC7；6.12 的 HDMI PHY 是 `hdptxphy0/1`（不是 lyw-OS 6.1 的 `hdptxphy_hdmi0/1`），本仓库 `configs/dts/rk3588-hdmi-display.dtsi` 已适配
 - SDIO WiFi：`sdio` 节点使用 `mmc-pwrseq` + `clocks=<&pcf8563>`；`sdhci`（eMMC）为 mmc0，`sdmmc`（TF）为 mmc1，`sdio` 为 mmc2
 
+### 音频（ES8388）与 NPU 三核
+
+- `lyw-fn` 的 6.18 实机验证 DTS 补回了 ES8388 模拟音频：`i2c7@11` 启用 ES8388，`simple-audio-card` 绑定 `i2s0_8ch`，主线 `es8328` 驱动匹配 `everest,es8388`/`everest,es8328`，四路 supply 取 RK806 `bd_pldo_reg2/reg4`。能启动的旧 fnOS 树把 codec 留成 disabled、没有声卡。本仓库当前 DTS 还没有音频节点，见 [docs/DRIVER-TODO.md](DRIVER-TODO.md)。
+- NPU：`lyw-fn` 的板级 DTS 使用三核聚合形态（`npu@fdab0000` 的 `pc/cna/core` 三段 reg + 三个中断，分核 `fdac`/`fdad` disabled），并设置 `core_mask` 为 `NPU_CORE_ALL`；本仓库 DTS 走 `rknpu` + `rknpu_mmu` 与 `rknpu-supply`，需要按实际 6.12 驱动验证是否需要同样的 `core_mask` 钉核。
+
 ## 启动链（当前 6.12.69 镜像）
 
 镜像总大小 8 GiB，GPT：
 
 | 偏移 / 分区 | 内容 |
 |---|---|
-| `0x8000` | `loader.bin`（RKNS：DDR init + SPL） |
+| `0x8000` | `loader.bin`（RKNS：DDR init + SPL；DDR blob 必须 v1.18，来自 [lyw-rkdev-boards](https://github.com/linyueweia/lyw-rkdev-boards) / [lyw-rkweb](https://github.com/linyueweia/lyw-rkweb) 的 AI-733 板包记录） |
 | `0x1000000` / `0x1020000` | `env0.bin` / `env1.bin`（U-Boot env 槽位） |
 | p1 `AI_733_REC` @32 MiB | `recovery.ext4`，224 MiB |
 | p2 `AI_733_SYS` @256 MiB | Debian 13 ext4 rootfs，约 7.7 GiB |
@@ -101,3 +107,4 @@ append root=PARTUUID=47e084a1-2804-479e-a3aa-fc6c88b2222c rootfstype=ext4 rootwa
 - 第三方 Armbian 26.11.3：kernel 同 6.1.172 vendor，板级节点比原厂少 151 个
 - fnOS v1.1.31：kernel 6.18.18；本仓库只取了其 loader 参考；`lyw-OS` 的 `truth/` 来自 fnOS 实机提取
 - `linyueweia/ai-ff`、`linyueweia/ai-ii` 目前在 GitHub 404/不可访问；`lyw-OS` 保存了它们重写后的 AI733 DTS/truth，新来源以 `lyw-OS` 为准
+- `lyw-fn` 的 AI733 版本已在真机 TF 卡启动并进入 fnOS（2026-12-22），其 6.18 DTS 与本项目 6.12 DTS 的差异（ES8388、NPU `core_mask`、风扇 `default`）是当前最值得对照的参考；详见 [docs/SOURCES.md](SOURCES.md)
